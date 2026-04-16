@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DermaLuz - Catálogo Nu Skin</title>
+    <style>
+        body { font-family: 'Helvetica Neue', Arial, sans-serif; margin: 0; padding: 0; background-color: #ffffff; color: #333; scroll-behavior: smooth; }
+        
+        header {
+            background-color: #000;
+            color: #fff;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo { font-size: 22px; font-weight: bold; letter-spacing: 1px; }
+
+        .search-container {
+            flex-grow: 0.5;
+            display: flex;
+            align-items: center;
+            background: #333;
+            border-radius: 20px;
+            padding: 5px 15px;
+        }
+
+        #buscador {
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 8px;
+            width: 100%;
+            outline: none;
+            font-size: 14px;
+        }
+
+        #buscador::placeholder { color: #aaa; }
+
+        .categorias-container {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 15px 20px;
+            background: #fff;
+            border-bottom: 1px solid #eee;
+            position: sticky;
+            top: 66px;
+            z-index: 999;
+            scrollbar-width: none; 
+        }
+        .categorias-container::-webkit-scrollbar { display: none; }
+
+        .categoria-btn {
+            background: #f0f0f0;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            white-space: nowrap;
+            font-size: 14px;
+            font-weight: bold;
+            color: #555;
+            transition: all 0.3s ease;
+        }
+
+        .categoria-btn:hover { background: #e0e0e0; }
+        .categoria-btn.active { background: #000; color: #fff; }
+
+        .contenedor-principal { padding: 40px 20px; max-width: 1200px; margin: 0 auto; }
+        .titulo-seccion { text-align: center; margin-bottom: 40px; font-size: 28px; text-transform: uppercase; }
+
+        .productos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .producto-card {
+            background: #f9f9f9;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s;
+        }
+
+        .producto-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+
+        .producto-img {
+            width: 100%;
+            height: 200px;
+            object-fit: contain;
+            margin-bottom: 15px;
+            background: #fff;
+            border-radius: 8px;
+        }
+
+        /* Reduje un poco el tamaño de la fuente para que los nombres largos encajen mejor */
+        .producto-card h3 { font-size: 15px; margin: 10px 0; font-weight: bold; line-height: 1.3; }
+        
+        .boton-enlace {
+            background-color: #000;
+            color: #fff;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            transition: background 0.3s;
+            margin-top: 15px;
+        }
+
+        .boton-enlace:hover { background-color: #333; }
+
+        .floating-btn {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #000;
+            color: white;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            z-index: 1001;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.3s, transform 0.3s;
+        }
+
+        .floating-btn:hover { background-color: #333; transform: scale(1.1); }
+        .oculto { opacity: 0; pointer-events: none; }
+
+        footer { background: #e6e6fa; padding: 40px 20px; text-align: center; margin-top: 50px; }
+
+        @media (max-width: 600px) {
+            header { flex-direction: column; gap: 10px; }
+            .search-container { width: 100%; }
+            .categorias-container { top: 106px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">DERMALUZ</div>
+        <div class="search-container">
+            <input type="text" id="buscador" placeholder="Buscar por número o nombre del producto...">
+        </div>
+        <div style="width: 80px;"></div>
+    </header>
+
+    <div class="categorias-container">
+        <button class="categoria-btn active" data-filter="all">Ver todo</button>
+        <button class="categoria-btn" data-filter="dispositivos">Dispositivos y Kits</button>
+        <button class="categoria-btn" data-filter="nutricion">Nutrición</button>
+        <button class="categoria-btn" data-filter="piel">Cuidado de la Piel</button>
+        <button class="categoria-btn" data-filter="cuerpo">Cuerpo y Cabello</button>
+        <button class="categoria-btn" data-filter="maquillaje">Maquillaje</button>
+    </div>
+
+    <div class="contenedor-principal">
+        <h2 class="titulo-seccion">Catálogo Exclusivo</h2>
+        
+        <div class="productos-grid" id="lista-productos">
+            
+            <div class="producto-card" data-categoria="dispositivos"><img src="img/1.jpeg" class="producto-img"><h3>1. Kit de limpieza ageLOC LumiSpa iO Rose Gold - Piel de normal a mixta</h3><a href="https://nskn.co/rw7j0v" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="nutricion"><img src="img/2.jpeg" class="producto-img"><h3>2. Beauty Focus Collagen+</h3><a href="https://nskn.co/rw7j0v" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="dispositivos"><img src="img/3.jpeg" class="producto-img"><h3>3. Paquete de suscripción al ADR con Beauty Focus Collagen+ y ageLOC LumiSpa Activating Face Cleanser para Piel de normal a mixta</h3><a href="https://nskn.co/ovk82h" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="dispositivos"><img src="img/4.jpeg" class="producto-img"><h3>4. LumiBoost iO</h3><a href="https://nskn.co/MKjV1x" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="dispositivos"><img src="img/5.jpeg" class="producto-img"><h3>5. Spa Day Essentials iO</h3><a href="https://nskn.co/wOn1gK" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="piel"><img src="img/6.jpeg" class="producto-img"><h3>6. LumiBoostCentials iO</h3><a href="https://nskn.co/r1ytE1" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="piel"><img src="img/7.jpeg" class="producto-img"><h3>7. Boost & Glow Collection</h3><a href="https://nskn.co/QVROqk" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="dispositivos"><img src="img/8.jpeg" class="producto-img"><h3>8. 1 / 1 Beautiful Face Kit_rose Beautiful Face Rose</h3><a href="https://nskn.co/Dy0bAu" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="dispositivos"><img src="img/9.jpeg" class="producto-img"><h3>9. Radiance Ritual Essentials</h3><a href="https://nskn.co/7ZouFb" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="dispositivos"><img src="img/10.jpeg" class="producto-img"><h3>10. Professional Kick Start Kit</h3><a href="https://nskn.co/Kal9po" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="dispositivos"><img src="img/11.jpeg" class="producto-img"><h3>11. ageLOC Galvanic Spa Face Care Essentials</h3><a href="https://nskn.co/tKVS62" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="dispositivos"><img src="img/13.jpeg" class="producto-img"><h3>12. Enfoque revitalizante del Sistema Better Together WellSpa iO</h3><a href="https://nskn.co/9PAbp6" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="piel"><img src="img/16.jpeg" class="producto-img"><h3>13. Better together Collagen+ y sistema ageLOC LumiSpa iO para piel normal o mixta</h3><a href="https://nskn.co/3LGqFw" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="piel"><img src="img/17.jpeg" class="producto-img"><h3>14. ageLOC WellSpa iO Revitalise Routine Bundle</h3><a href="https://nskn.co/Y3RElw" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="cuerpo"><img src="img/19.jpeg" class="producto-img"><h3>15. ageLOC Galvanic Spa</h3><a href="https://nskn.co/PIV9J0" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="cuerpo"><img src="img/20.jpeg" class="producto-img"><h3>16</h3><a href="#" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="nutricion"><img src="img/21.jpeg" class="producto-img"><h3>17. Better Together Collagen + and ageLOC Boost System</h3><a href="https://nskn.co/4wgCZr" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="cuerpo"><img src="img/22.jpeg" class="producto-img"><h3>18. Better together Collagen+ y sistema ageLOC LumiSpa iO para piel normal o mixta</h3><a href="https://nskn.co/uu7GYw" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="piel"><img src="img/23.jpeg" class="producto-img"><h3>19. R² Night</h3><a href="https://nskn.co/4jwlIM" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="cuerpo"><img src="img/24.jpeg" class="producto-img"><h3>20. TRME MyGOAL ADR</h3><a href="https://nskn.co/cXWuSt" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="piel"><img src="img/25.jpeg" class="producto-img"><h3>21. Nu Skin 180º Face Wash Limpiador facial</h3><a href="https://nskn.co/YLfiTz" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="piel"><img src="img/26.jpeg" class="producto-img"><h3>22. ageLOC Tru Face Line Corrector</h3><a href="https://nskn.co/cD1jKr" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="piel"><img src="img/28.jpeg" class="producto-img"><h3>23. Pillow Glow Pro Pack</h3><a href="https://nskn.co/qijoWl" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="piel"><img src="img/29.jpeg" class="producto-img"><h3>24. Paquete de suscripción al ADR Tēgreen y MarineOmega</h3><a href="https://nskn.co/cgbW7x" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="nutricion"><img src="img/30.jpeg" class="producto-img"><h3>25. Paquete de suscripción al ADR Essential Nutritionals</h3><a href="https://nskn.co/Pbrpa5" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="nutricion"><img src="img/31.jpeg" class="producto-img"><h3>26. TRME Weight Management Kit ADR</h3><a href="https://nskn.co/LAa2Uk" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="cuerpo"><img src="img/32.jpeg" class="producto-img"><h3>27. Nu Colour Lash + Brow Serum</h3><a href="https://nskn.co/ORfBBs" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="cuerpo"><img src="img/33.jpeg" class="producto-img"><h3>28. Nu Colour Curling Mascara Black</h3><a href="https://nskn.co/Z0D8bi" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="cuerpo"><img src="img/34.jpeg" class="producto-img"><h3>29. Epoch Polishing Bar</h3><a href="https://nskn.co/FV344n" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="piel"><img src="img/40.jpeg" class="producto-img"><h3>30. Pharmanex LifePak+ (60 sobres con 4 comprimidos)</h3><a href="https://nskn.co/tbobWL" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="piel"><img src="img/41.jpeg" class="producto-img"><h3>31. Epoch Sole Solution Foot Treatment</h3><a href="https://nskn.co/lrQdHE" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="piel"><img src="img/42.jpeg" class="producto-img"><h3>32. Cargador magnético ageLOC LumiSpa iO</h3><a href="https://nskn.co/7GwP67" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="piel"><img src="img/43.jpeg" class="producto-img"><h3>33. Pharmanex Tegreen (120 cápsulas)</h3><a href="https://nskn.co/ml2yFY" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="piel"><img src="img/44.jpeg" class="producto-img"><h3>34. Epoch Baobab Body Butter</h3><a href="https://nskn.co/aWzGs5" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="piel"><img src="img/45.jpeg" class="producto-img"><h3>35. Nutricentials Eye Love Bright Eyes Illuminating Eye Cream</h3><a href="https://nskn.co/0eaavn" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="cuerpo"><img src="img/46.jpeg" class="producto-img"><h3>36. Nutricentials Pumps Vitamin C + Collagen</h3><a href="https://nskn.co/wwRXuW" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="piel"><img src="img/47.jpeg" class="producto-img"><h3>37. Nutricentials Moisturize Me Crema hidratante</h3><a href="https://nskn.co/Qr1se4" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="piel"><img src="img/48.jpeg" class="producto-img"><h3>38. Nutricentials Celltrex Always Right Recovery Fluid</h3><a href="https://nskn.co/4MveM3" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="piel"><img src="img/49.jpeg" class="producto-img"><h3>39. Spa Day Creamy Hydrating Masque</h3><a href="https://nskn.co/Vc5Vp6" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="piel"><img src="img/50.jpeg" class="producto-img"><h3>40. In Balance pH Balance Toner</h3><a href="https://nskn.co/1YfO9G" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="piel"><img src="img/51.jpeg" class="producto-img"><h3>41. Nutricentials Here You Glow Exfoliating Facial Toner</h3><a href="https://nskn.co/aC0onp" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="piel"><img src="img/52.jpeg" class="producto-img"><h3>42. To Be Clear Pure Cleansing Gel Gentle soap-free facial cleansing gel</h3><a href="https://nskn.co/SmkYwQ" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="nutricion"><img src="img/53.jpeg" class="producto-img"><h3>43. HydraClean Creamy Cleansing Lotion</h3><a href="https://nskn.co/WhwAzd" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="nutricion"><img src="img/54.jpeg" class="producto-img"><h3>44. AP 24 Whitening Fluoride Toothpaste</h3><a href="https://nskn.co/MVXI6n" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="nutricion"><img src="img/55.jpeg" class="producto-img"><h3>45. Smoothing Conditioner</h3><a href="https://nskn.co/O12eXm" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="nutricion"><img src="img/56.jpeg" class="producto-img"><h3>46. Body Cleansing Gel Body Cleansing Gel</h3><a href="https://nskn.co/QdNzNz" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="nutricion"><img src="img/57.jpeg" class="producto-img"><h3>47. NaPCA Moisture Mist</h3><a href="https://www.nuskin.com/catalog/es/es/product/97101226?store=wwwquelrabellezacom" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="nutricion"><img src="img/58.jpeg" class="producto-img"><h3>48. Perennial</h3><a href="https://nskn.co/RQ8BTx" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="nutricion"><img src="img/59.jpeg" class="producto-img"><h3>49.Smoothing Shampoo</h3><a href="https://nskn.co/hjWwfm" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="nutricion"><img src="img/60.jpeg" class="producto-img"><h3>50. Rejuvenating Cream</h3><a href="https://nskn.co/gXU4F2" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="maquillaje"><img src="img/61.jpeg" class="producto-img"><h3>51. Sunright Insta Glow</h3><a href="https://nskn.co/KQ0dDS" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="maquillaje"><img src="img/62.jpeg" class="producto-img"><h3>52. Nu Skin 180º AHA Facial Peel and Neutraliser</h3><a href="https://nskn.co/WlQ7Mj" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="maquillaje"><img src="img/63.jpeg" class="producto-img"><h3>53. R² Day</h3><a href="https://nskn.co/R5x5VW" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="piel"><img src="img/64.jpeg" class="producto-img"><h3>54. R²</h3><a href="https://nskn.co/4YqnYc" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+            <div class="producto-card" data-categoria="cuerpo"><img src="img/66.jpeg" class="producto-img"><h3>55. Recarga ageLOC Tru Face Uplifting Cream</h3><a href="https://nskn.co/sRh7Kr" target="_blank" class="boton-enlace">MÁS INFORMACIÓN</a></div>
+
+        </div>
+    </div>
+
+    <button id="btnBajar" class="floating-btn" onclick="hacerScroll('abajo')" title="Ir abajo">⬇️</button>
+    <button id="btnSubir" class="floating-btn oculto" onclick="hacerScroll('arriba')" title="Ir arriba">⬆️</button>
+
+    <footer>
+        <p>© 2026 DermaLuz - Distribuidora Autorizada Nu Skin</p>
+    </footer>
+
+    <script>
+        let filtroActual = 'all';
+
+        document.querySelectorAll('.categoria-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.categoria-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                filtroActual = this.getAttribute('data-filter');
+                aplicarFiltros();
+            });
+        });
+
+        document.getElementById('buscador').addEventListener('keyup', aplicarFiltros);
+
+        function aplicarFiltros() {
+            let termino = document.getElementById('buscador').value.toLowerCase();
+            let tarjetas = document.querySelectorAll('.producto-card');
+            
+            tarjetas.forEach(tarjeta => {
+                let nombre = tarjeta.querySelector('h3').textContent.toLowerCase();
+                let categoria = tarjeta.getAttribute('data-categoria');
+                let coincideBusqueda = nombre.includes(termino);
+                let coincideCategoria = (filtroActual === 'all' || categoria === filtroActual);
+                
+                tarjeta.style.display = (coincideBusqueda && coincideCategoria) ? "flex" : "none";
+            });
+        }
+
+        let btnSubir = document.getElementById("btnSubir");
+        let btnBajar = document.getElementById("btnBajar");
+
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 300) {
+                btnSubir.classList.remove('oculto');
+                btnBajar.classList.add('oculto');
+            } else {
+                btnSubir.classList.add('oculto');
+                btnBajar.classList.remove('oculto');
+            }
+        });
+
+        function hacerScroll(direccion) {
+            if(direccion === 'arriba') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+            }
+        }
+    </script>
+</body>
+</html>
